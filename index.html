@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N4 日本語：旅のハプニング (旅行的插曲)</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; 
+            background-color: #fff1f2; /* Rose-50 */
+            background-image: radial-gradient(#fda4af 1px, transparent 1px);
+            background-size: 24px 24px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .slide-container {
+            width: 100%;
+            max-width: 1024px;
+            min-height: 850px;
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 4px solid #fecdd3;
+        }
+
+        .card-hover { transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 20px rgba(0,0,0,0.1); }
+        
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .pop-up { animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff1f2; }
+        ::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
+        
+        .jp-text { font-family: 'Zen Maru Gothic', sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root" style="width: 100%; display: flex; justify-content: center;"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- AUDIO FUNCTION ---
+        const playAudio = (text) => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP'; 
+                utterance.rate = 0.9; 
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        // --- STORY & GRAMMAR DATA ---
+        
+        const vocabData = [
+            { id: 1, word: '開く', reading: 'あく', mean: '(門)開了 [自動]', category: '自他動詞', form: 'u-verb' },
+            { id: 2, word: '開ける', reading: 'あける', mean: '打開(門) [他動]', category: '自他動詞', form: 'ru-verb' },
+            { id: 3, word: '落ちる', reading: 'おちる', mean: '掉落 [自動]', category: '自他動詞', form: 'ru-verb' },
+            { id: 4, word: '落とす', reading: 'おとす', mean: '弄丟/弄掉 [他動]', category: '自他動詞', form: 'u-verb' },
+            { id: 5, word: '鹿', reading: 'しか', mean: '鹿', category: '名詞', form: 'noun' },
+            { id: 6, word: '噛む', reading: 'かむ', mean: '咬', category: '第一類', form: 'u-verb' },
+            { id: 7, word: '踏む', reading: 'ふむ', mean: '踩', category: '第一類', form: 'u-verb' },
+            { id: 8, word: '泥棒', reading: 'どろぼう', mean: '小偷', category: '名詞', form: 'noun' },
+            { id: 9, word: 'ガイド', reading: 'がいど', mean: '導遊', category: '名詞', form: 'noun' },
+            { id: 10, word: '歩く', reading: 'あるく', mean: '走路', category: '第一類', form: 'u-verb' },
+        ];
+
+        const storyChapters = [
+            {
+                title: "章節一：旅館的靈異事件？",
+                grammar: "自他動詞",
+                concept: "「狀態的描述」vs「人為的動作」",
+                scene: "抵達京都的老旅館。你發現這裡的門會『自己開』，而你需要『把行李放好』。",
+                desc: "自動詞強調「現象/狀態」(助詞用 が)；他動詞強調「人的動作」(助詞用 を)。",
+                points: [
+                    { label: "自動 (狀態)", rule: "ドアが開く (門開了)", ex: "あ、ドアが開いた！ (啊，門開了！)" },
+                    { label: "他動 (動作)", rule: "ドアを開ける (打開門)", ex: "私がドアを開けました。 (我把門打開了。)" },
+                    { label: "常用對應", rule: "入る(進去) / 入れる(放入)", ex: "お風呂に入る / 荷物を入れる" }
+                ],
+                dialogue: {
+                    speaker: "小櫻",
+                    text: "見て！何もしていないのに、電気がついたよ！（看！明明什麼都沒做，燈就亮了！）",
+                    mean: "燈亮了 (電気がつく - 自動詞)"
+                }
+            },
+            {
+                title: "章節二：奈良公園受難記",
+                grammar: "被動形 (受身形)",
+                concept: "受害者視角：被...做了...",
+                scene: "第二天去奈良餵鹿。結果你被鹿追、被咬，還被遊客踩到腳。超倒楣！",
+                desc: "當你是「動作的承受者」或「受害者」時使用。助詞「に」表示對象。",
+                rules: [
+                    "第一類 (u -> areru): 噛む → 噛まれる (被咬)",
+                    "第二類 (ru -> rareru): 見る → 見られる (被看)",
+                    "第三類: する → される / 来る → こられる"
+                ],
+                points: [
+                    { label: "直接被動", rule: "鹿に噛まれた。", ex: "我被鹿咬了。" },
+                    { label: "受害被動", rule: "足を踏まれた。", ex: "被人踩到腳了 (持有物受害)。" }
+                ],
+                dialogue: {
+                    speaker: "你",
+                    text: "痛い！鹿にお尻を噛まれた！ (痛！屁股被鹿咬了！)",
+                    mean: "被咬 (噛まれる - 被動)"
+                }
+            },
+            {
+                title: "章節三：斯巴達導遊",
+                grammar: "使役形 (～させる)",
+                concept: "強制 / 許可",
+                scene: "第三天參加當地團。導遊超級嚴格，逼大家走很快，但也讓大家吃好料。",
+                desc: "上對下的關係。「讓...做...」或「叫...做...」。",
+                rules: [
+                    "第一類 (u -> aseru): 歩く → 歩かせる (叫..走)",
+                    "第二類 (ru -> saseru): 食べる → 食べさせる (讓..吃)",
+                    "第三類: する → させる / 来る → こさせる"
+                ],
+                points: [
+                    { label: "強制", rule: "ガイドは私たちを走らせた。", ex: "導遊叫我們跑。" },
+                    { label: "許可/恩惠", rule: "子供にアイスを食べさせる。", ex: "讓孩子吃冰淇淋。" }
+                ],
+                dialogue: {
+                    speaker: "導遊",
+                    text: "はい、急いで！みんなを待たせないでください。 (快點！不要讓大家等。)",
+                    mean: "讓...等 (待たせる - 使役)"
+                }
+            }
+        ];
+
+        const quizQuestions = [
+            { type: '自他動詞', q: '選擇正確動詞：風が吹いて、ドアが＿＿＿。(風吹過來，門開了)', options: ['開けた', '開いた', '開けて'], ans: '開いた', audio: 'ドアが開いた' },
+            { type: '被動 (受身)', q: '好痛！被狗咬了。犬に＿＿＿。', options: ['噛んだ', '噛ませた', '噛まれた'], ans: '噛まれた', audio: '犬に噛まれた' },
+            { type: '使役 (強制)', q: '媽媽叫孩子吃青菜。母は子供に野菜を＿＿＿。', options: ['食べられた', '食べさせた', '食べた'], ans: '食べさせた', audio: '野菜を食べさせた' },
+            { type: '自他動詞', q: '我把手機弄丟了。スマホを＿＿＿。', options: ['落ちた', '落とした', '落とされた'], ans: '落とした', audio: 'スマホを落とした' },
+            { type: '被動 (受害)', q: '小偷拿走了錢 (我被小偷拿走了錢)。泥棒にお金を＿＿＿。', options: ['取った', '取らせた', '取られた'], ans: '取られた', audio: 'お金を取られた' },
+        ];
+
+        // Cloze Tests
+        const sentenceProblems = [
+            { id: 1, question: "燈熄了。(描述狀態/自動詞)", sentence_pre: "電気が", sentence_post: "。", answer: "消えた", options: ["消した", "消えた", "消された", "消させた"], full_audio: "電気が消えた。" },
+            { id: 2, question: "被老師稱讚了。(被動)", sentence_pre: "先生に", sentence_post: "。", answer: "褒められた", options: ["褒めた", "褒めさせた", "褒められた", "褒めて"], full_audio: "先生に褒められた。" },
+            { id: 3, question: "社長讓我喝酒。(使役/強迫)", sentence_pre: "社長は私に酒を", sentence_post: "。", answer: "飲ませた", options: ["飲んだ", "飲まれた", "飲ませた", "飲んで"], full_audio: "社長は私に酒を飲ませた。" },
+            { id: 4, question: "弄髒了衣服 (他動詞)", sentence_pre: "服を", sentence_post: "。", answer: "汚した", options: ["汚れた", "汚した", "汚された", "汚させた"], full_audio: "服を汚した。" },
+            { id: 5, question: "被雨淋了 (受害被動)", sentence_pre: "雨に", sentence_post: "。", answer: "降られた", options: ["降った", "降らせた", "降られた", "降りた"], full_audio: "雨に降られた。" },
+        ];
+
+        // Writing Prompts
+        const writingPrompts = [
+            {
+                id: 1,
+                title: "倒楣的一天 (Trouble Diary)",
+                desc: "請用「被動形 (～れる/られる)」寫下你在旅行中遇到的 3 個倒楣事。(例如：被踩、被拿走、被雨淋)",
+                keywords: ["踏まれた", "取られた", "降られた", "押された", "叱られた"], 
+                targetForm: "passive",
+                refAnswers: [
+                    { level: "初級", text: "バスの中で足を踏まれた。雨に降られた。財布を取られた。" },
+                    { level: "中級", text: "奈良公園で鹿に地図を食べられた。そのあと、雨に降られて、風邪を引いた。" },
+                    { level: "高級", text: "電車が混んでいて、後ろの人に押されました。ホテルに着いたら、母に「遅い！」と叱られました。" }
+                ]
+            },
+            {
+                id: 2,
+                title: "我是好前輩 (Generous Senior)",
+                desc: "請用「使役形 (～せる/させる)」描述你對後輩或寵物做了什麼。(例如：讓他吃、讓他休息、讓他去)",
+                keywords: ["食べさせた", "休ませた", "行かせた", "待たせた", "買わせた"],
+                targetForm: "causative",
+                refAnswers: [
+                    { level: "初級", text: "犬にご飯を食べさせた。友達を待たせた。後輩を休ませた。" },
+                    { level: "中級", text: "弟が泣いたので、お菓子を買ってあげて、食べさせました。" },
+                    { level: "高級", text: "後輩が疲れていたので、先にホテルへ帰らせました。私は一人で買い物を続けました。" }
+                ]
+            }
+        ];
+
+        const blindBoxPrizes = [
+            { name: "鹿仙貝", icon: "🍘", rarity: "SSR" }, { name: "金閣寺門票", icon: "🎫", rarity: "SSR" },
+            { name: "抹茶冰淇淋", icon: "🍦", rarity: "SR" }, { name: "狐狸面具", icon: "🦊", rarity: "SR" },
+            { name: "被咬的地圖", icon: "🗺️", rarity: "R" }, { name: "壞掉的傘", icon: "☂️", rarity: "R" },
+            { name: "石頭", icon: "🪨", rarity: "N" }, { name: "落葉", icon: "🍂", rarity: "N" },
+        ];
+
+        // --- COMPONENTS ---
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('home');
+            const [prizes, setPrizes] = useState([]);
+
+            const addPrize = (prize) => {
+                setPrizes([...prizes, prize]);
+            };
+
+            const renderContent = () => {
+                switch(activeTab) {
+                    case 'vocab': return <VocabSection />;
+                    case 'grammar': return <StoryGrammarSection />;
+                    case 'game': return <PracticeGame />;
+                    case 'sentence': return <SentenceBuilder addPrize={addPrize} />;
+                    case 'writing': return <WritingPractice />;
+                    case 'prizes': return <PrizeCollection prizes={prizes} />;
+                    default: return <Home onStart={() => setActiveTab('vocab')} />;
+                }
+            };
+
+            return (
+                <div className="slide-container text-slate-800">
+                    <header className="bg-rose-500 text-white p-5 shadow-md flex-shrink-0 z-50">
+                        <div className="flex justify-between items-center px-4">
+                            <h1 className="text-xl md:text-2xl font-black flex items-center gap-3 jp-text">
+                                <i className="fa-solid fa-camera-retro text-yellow-300"></i>
+                                第五課：旅行的插曲
+                            </h1>
+                            <button onClick={() => setActiveTab('prizes')} className="relative bg-white text-rose-600 px-4 py-2 rounded-full font-bold shadow-md hover:bg-rose-50 transition transform hover:scale-105 active:scale-95 flex items-center border-2 border-rose-200 text-sm">
+                                <i className="fa-solid fa-box-open mr-2"></i> 紀念品
+                                <span className="ml-2 bg-yellow-500 text-white px-2 py-0.5 rounded-full text-xs font-bold shadow-sm">{prizes.length}</span>
+                            </button>
+                        </div>
+                        <nav className="mt-4 flex gap-3 overflow-x-auto pb-1 justify-center px-4 scrollbar-hide">
+                            {[
+                                { id: 'vocab', label: '單字 (道具)', icon: 'fa-font' },
+                                { id: 'grammar', label: '故事 (文法)', icon: 'fa-book-open' },
+                                { id: 'game', label: '特訓 (Quiz)', icon: 'fa-gamepad' },
+                                { id: 'sentence', label: '造句 (填空)', icon: 'fa-puzzle-piece' },
+                                { id: 'writing', label: '日記 (寫作)', icon: 'fa-pen-fancy' },
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`flex-shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition flex items-center border-b-4 ${activeTab === tab.id ? 'bg-yellow-300 text-rose-900 border-rose-600 translate-y-1 shadow-inner' : 'bg-rose-400 text-white border-rose-600 hover:bg-rose-300 shadow-md'}`}
+                                >
+                                    <i className={`fa-solid ${tab.icon} mr-2`}></i>
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </nav>
+                    </header>
+                    <main className="flex-grow p-6 md:p-8 overflow-y-auto bg-[url('https://www.transparenttextures.com/patterns/diamond-upholstery.png')]">
+                        {renderContent()}
+                    </main>
+                    <footer className="bg-rose-50 text-center p-3 text-rose-400 text-xs font-bold border-t border-rose-200 flex-shrink-0">
+                        © 2025 日本語 N4 故事模式 | 快樂學習
+                    </footer>
+                </div>
+            );
+        };
+
+        const Home = ({ onStart }) => (
+            <div className="flex flex-col items-center justify-center h-full text-center py-4 fade-in">
+                <div className="relative mb-8 group cursor-pointer" onClick={onStart}>
+                    <div className="absolute inset-0 bg-rose-300 rounded-full blur opacity-50 animate-pulse"></div>
+                    <div className="relative w-48 h-48 bg-white rounded-full flex items-center justify-center shadow-xl border-8 border-rose-200 group-hover:scale-105 transition duration-300 overflow-hidden">
+                        <img src="https://placehold.co/200x200/ffe4e6/e11d48?text=Travel" alt="Kyoto" className="w-full h-full object-cover opacity-80" />
+                        <i className="fa-solid fa-person-falling-burst text-8xl text-rose-500 absolute"></i>
+                    </div>
+                </div>
+                <h2 className="text-4xl md:text-5xl font-black text-rose-600 mb-4 tracking-wide drop-shadow-sm jp-text">旅のハプニング</h2>
+                <h3 className="text-xl text-rose-400 font-bold mb-6">(旅行中的意外插曲)</h3>
+                
+                <div className="text-slate-600 mb-10 max-w-lg font-medium leading-relaxed bg-white/90 p-6 rounded-2xl shadow-sm border border-rose-100 text-left relative">
+                    <div className="absolute -top-3 -left-3 bg-yellow-400 text-white px-3 py-1 rounded-lg font-bold shadow-sm transform -rotate-6">STORY</div>
+                    <p className="mb-4">
+                        京都之旅開始了，但事情沒有想像中順利...
+                    </p>
+                    <ul className="text-sm space-y-3">
+                        <li className="flex items-start"><span className="bg-rose-100 text-rose-600 px-2 rounded mr-2 shrink-0">事件1</span> 旅館的門怎麼自己開了？ (自他動詞)</li>
+                        <li className="flex items-start"><span className="bg-rose-100 text-rose-600 px-2 rounded mr-2 shrink-0">事件2</span> 在奈良公園被鹿攻擊了！ (被動)</li>
+                        <li className="flex items-start"><span className="bg-rose-100 text-rose-600 px-2 rounded mr-2 shrink-0">事件3</span> 導遊比教官還兇？ (使役)</li>
+                    </ul>
+                    <p className="mt-4 text-center text-rose-500 font-bold">你能用 N4 日文解決這些問題嗎？</p>
+                </div>
+                
+                <button onClick={onStart} className="bg-gradient-to-r from-rose-400 to-pink-500 text-white text-2xl font-black py-4 px-16 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 border-b-4 border-pink-700 flex items-center gap-3">
+                    <i className="fa-solid fa-play text-yellow-300"></i> 開始冒險
+                </button>
+            </div>
+        );
+
+        const VocabSection = () => {
+            const [filter, setFilter] = useState('ALL');
+            const categories = ['ALL', '自他動詞', '第一類', '名詞'];
+            const filteredData = filter === 'ALL' ? vocabData : vocabData.filter(v => v.category.includes(filter) || (filter === '第一類' && v.category === '第一類'));
+
+            return (
+                <div className="fade-in max-w-6xl mx-auto h-full flex flex-col">
+                    <div className="mb-4 text-center text-slate-500 text-sm font-bold">
+                        <i className="fa-solid fa-backpack mr-2"></i>
+                        生存必備單字
+                    </div>
+                    <div className="flex flex-wrap gap-2 mb-6 justify-center flex-shrink-0">
+                        {categories.map(cat => (
+                            <button key={cat} onClick={() => setFilter(cat)} className={`px-4 py-1.5 rounded-full text-xs md:text-sm font-bold border-2 transition shadow-sm ${filter === cat ? 'bg-rose-500 text-white border-rose-500 transform scale-105' : 'bg-white text-slate-500 border-rose-200 hover:border-rose-400 hover:text-rose-500'}`}>{cat}</button>
+                        ))}
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 overflow-y-auto p-2">
+                        {filteredData.map(word => (
+                            <div key={word.id} className="bg-white p-4 rounded-2xl shadow-sm border-b-4 border-rose-100 flex flex-col items-center text-center card-hover group relative cursor-pointer" onClick={() => playAudio(word.word)}>
+                                <div className="absolute top-2 right-2 text-slate-300 group-hover:text-rose-500 transition"><i className="fa-solid fa-volume-high"></i></div>
+                                <div className="text-[10px] text-rose-500 font-bold mb-2 bg-rose-50 px-2 py-0.5 rounded-full uppercase tracking-wider">{word.category}</div>
+                                <h3 className="text-2xl md:text-3xl font-black text-slate-800 mb-0 jp-text">{word.word}</h3>
+                                <p className="text-slate-400 text-sm mb-3 font-medium">{word.reading}</p>
+                                <div className="w-full h-px bg-slate-100 mb-3"></div>
+                                <p className="text-base font-bold text-rose-600">{word.mean}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const StoryGrammarSection = () => {
+            const [currentChapter, setCurrentChapter] = useState(0);
+            const chapter = storyChapters[currentChapter];
+
+            return (
+                <div className="fade-in max-w-4xl mx-auto h-full flex flex-col">
+                    {/* Chapter Navigation */}
+                    <div className="flex justify-between items-center mb-6 px-4">
+                        <button onClick={() => setCurrentChapter(c => Math.max(0, c - 1))} disabled={currentChapter === 0} className="text-rose-400 disabled:opacity-30 hover:text-rose-600"><i className="fa-solid fa-chevron-left text-3xl"></i></button>
+                        <div className="text-center">
+                            <h3 className="text-slate-400 text-sm font-bold uppercase tracking-widest">STORY MODE</h3>
+                            <h2 className="text-2xl font-black text-slate-800">{chapter.title}</h2>
+                        </div>
+                        <button onClick={() => setCurrentChapter(c => Math.min(storyChapters.length - 1, c + 1))} disabled={currentChapter === storyChapters.length - 1} className="text-rose-400 disabled:opacity-30 hover:text-rose-600"><i className="fa-solid fa-chevron-right text-3xl"></i></button>
+                    </div>
+
+                    <div className="bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-rose-100 flex-grow relative">
+                        {/* Scene Header */}
+                        <div className="bg-rose-50 p-6 border-b border-rose-100">
+                            <div className="flex items-center gap-4 mb-2">
+                                <span className="bg-rose-500 text-white px-3 py-1 rounded-full text-sm font-bold">文法重點</span>
+                                <span className="text-xl font-black text-rose-600 jp-text">{chapter.grammar}</span>
+                            </div>
+                            <p className="text-slate-600 font-bold"><i className="fa-solid fa-film mr-2 text-rose-300"></i> {chapter.scene}</p>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-6">
+                            {/* Concept */}
+                            <div className="bg-white border-l-4 border-yellow-400 p-4 shadow-sm">
+                                <h4 className="font-bold text-slate-800 mb-1">概念：{chapter.concept}</h4>
+                                <p className="text-sm text-slate-500">{chapter.desc}</p>
+                            </div>
+
+                            {/* Rules & Examples */}
+                            <div className="grid md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
+                                    <h4 className="text-sm font-bold text-slate-400 uppercase">變化規則 / 句型</h4>
+                                    {chapter.rules ? (
+                                        <ul className="text-sm space-y-2 bg-slate-50 p-4 rounded-xl">
+                                            {chapter.rules.map((r, i) => <li key={i} className="font-mono text-slate-700">{r}</li>)}
+                                        </ul>
+                                    ) : (
+                                        <div className="text-sm space-y-2 bg-slate-50 p-4 rounded-xl">
+                                             {chapter.points.map((p, i) => (
+                                                 <div key={i} className="mb-2">
+                                                     <span className="font-bold text-rose-500 block">{p.label}</span>
+                                                     <span className="text-slate-700">{p.rule}</span>
+                                                 </div>
+                                             ))}
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                <div className="space-y-3">
+                                    <h4 className="text-sm font-bold text-slate-400 uppercase">情境例句 (點擊發音)</h4>
+                                    <div className="space-y-2">
+                                        {chapter.points.map((p, i) => (
+                                            <div key={i} onClick={() => playAudio(p.ex.split('(')[0])} className="bg-rose-50 hover:bg-rose-100 cursor-pointer p-3 rounded-xl transition border border-rose-100">
+                                                <p className="font-bold text-slate-800 text-lg jp-text">{p.ex.split('(')[0]}</p>
+                                                <p className="text-xs text-slate-500">{p.ex.split('(')[1]?.replace(')', '') || p.ex}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Dialogue Bubble */}
+                            <div className="mt-4 flex items-start gap-4 animate-bounce-in">
+                                <div className="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center shrink-0 border-2 border-white shadow-md font-bold text-xs text-slate-500">
+                                    {chapter.dialogue.speaker}
+                                </div>
+                                <div className="bg-slate-800 text-white p-4 rounded-2xl rounded-tl-none shadow-lg relative max-w-lg cursor-pointer hover:bg-slate-700 transition" onClick={() => playAudio(chapter.dialogue.text)}>
+                                    <p className="text-lg font-bold mb-1 jp-text">「{chapter.dialogue.text}」</p>
+                                    <p className="text-xs text-slate-400"><i className="fa-solid fa-lightbulb mr-1 text-yellow-400"></i> {chapter.dialogue.mean}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const PracticeGame = () => {
+            const [currentQ, setCurrentQ] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showResult, setShowResult] = useState(false);
+            const [selected, setSelected] = useState(null);
+            const [isCorrect, setIsCorrect] = useState(null);
+
+            const handleAnswer = (option) => {
+                if (selected) return;
+                setSelected(option);
+                const correct = option === quizQuestions[currentQ].ans;
+                setIsCorrect(correct);
+                if (correct) { setScore(score + 1); playAudio("正解です"); } else { playAudio("残念"); }
+                
+                if (quizQuestions[currentQ].audio) { 
+                    setTimeout(() => playAudio(quizQuestions[currentQ].audio), 500); 
+                }
+                
+                setTimeout(() => {
+                    if (currentQ < quizQuestions.length - 1) { setCurrentQ(currentQ + 1); setSelected(null); setIsCorrect(null); } 
+                    else { setShowResult(true); }
+                }, 2000);
+            };
+
+            const resetGame = () => { setCurrentQ(0); setScore(0); setShowResult(false); setSelected(null); setIsCorrect(null); };
+
+            if (showResult) {
+                return (
+                    <div className="text-center py-16 fade-in bg-white rounded-3xl shadow-xl max-w-xl mx-auto mt-8 border-4 border-rose-100 relative overflow-hidden">
+                        <div className="relative z-10 px-4">
+                            <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-4 border-yellow-300">
+                                <i className={`fa-solid ${score === quizQuestions.length ? 'fa-crown text-yellow-400 fa-beat' : 'fa-check text-rose-400'} text-6xl`}></i>
+                            </div>
+                            <h2 className="text-3xl font-black mb-2 text-slate-800">特訓結束！</h2>
+                            <p className="text-slate-500 mb-8 font-bold">得分： <span className="text-rose-500 text-2xl">{score}/{quizQuestions.length}</span></p>
+                            <button onClick={resetGame} className="bg-rose-500 text-white px-10 py-4 rounded-full font-bold shadow-lg hover:bg-rose-600 transition border-b-4 border-rose-700">再挑戰一次</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const q = quizQuestions[currentQ];
+            return (
+                <div className="max-w-2xl mx-auto fade-in mt-4">
+                    <div className="flex justify-between items-center mb-6 px-2">
+                        <span className="font-bold text-slate-400 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100">Q. {currentQ + 1} / {quizQuestions.length}</span>
+                        <span className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-white shadow-sm bg-rose-400`}>{q.type}</span>
+                    </div>
+                    <div className="bg-white p-10 rounded-3xl shadow-lg text-center mb-8 min-h-[200px] flex flex-col items-center justify-center border-b-8 border-rose-100 relative">
+                        <h3 className="text-2xl md:text-3xl font-bold text-slate-700 leading-normal relative z-10 mb-4 jp-text">{q.q}</h3>
+                        {q.audio && <button onClick={() => playAudio(q.audio)} className="mt-2 text-rose-500 hover:text-rose-600 text-xl flex items-center bg-rose-50 px-6 py-2 rounded-full transition shadow-sm font-bold border border-rose-200"><i className="fa-solid fa-volume-high mr-2"></i> 聽發音</button>}
+                    </div>
+                    <div className="grid gap-4">
+                        {q.options.map((opt, idx) => (
+                            <button key={idx} onClick={() => handleAnswer(opt)} className={`p-5 rounded-2xl text-xl font-bold border-2 transition text-left flex justify-between items-center shadow-sm ${selected === opt ? (isCorrect ? "bg-green-50 border-green-400 text-green-600" : "bg-red-50 border-red-400 text-red-600") : "bg-white border-slate-100 hover:border-rose-300 text-slate-600"}`} disabled={!!selected}>
+                                <span className="jp-text"><span className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 text-sm flex items-center justify-center mr-4 font-black inline-flex">{String.fromCharCode(65 + idx)}</span>{opt}</span>
+                                {selected === opt && <i className={`fa-solid ${isCorrect ? 'fa-circle-check' : 'fa-circle-xmark'} text-2xl`}></i>}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const SentenceBuilder = ({ addPrize }) => {
+            const [correctCount, setCorrectCount] = useState(0);
+            const [boxAvailable, setBoxAvailable] = useState(false);
+            const [currentProbIdx, setCurrentProbIdx] = useState(0);
+            const [userAnswer, setUserAnswer] = useState(null);
+            const [feedback, setFeedback] = useState(null);
+            const [showBlindBox, setShowBlindBox] = useState(false);
+            const [openedPrize, setOpenedPrize] = useState(null);
+            
+            const problem = sentenceProblems[currentProbIdx];
+
+            const handleCheck = () => {
+                if (!userAnswer) return;
+                const isCorrect = userAnswer === problem.answer;
+                
+                if (isCorrect) {
+                    setFeedback('correct');
+                    playAudio("正解です！");
+                    setTimeout(() => playAudio(problem.full_audio), 800);
+                    const newCorrectCount = correctCount + 1;
+                    setCorrectCount(newCorrectCount);
+                    if (newCorrectCount % 2 === 0) setBoxAvailable(true);
+                } else {
+                    setFeedback('wrong');
+                    playAudio("もう一度");
+                }
+            };
+
+            const handleNext = () => { setFeedback(null); setUserAnswer(null); setCurrentProbIdx((currentProbIdx + 1) % sentenceProblems.length); };
+            
+            const openBox = () => {
+                setShowBlindBox(true);
+                setTimeout(() => {
+                    const randomPrize = blindBoxPrizes[Math.floor(Math.random() * blindBoxPrizes.length)];
+                    setOpenedPrize(randomPrize);
+                    addPrize(randomPrize);
+                    setBoxAvailable(false);
+                }, 1200);
+            };
+
+            const closeBoxModal = () => { setShowBlindBox(false); setOpenedPrize(null); handleNext(); };
+
+            return (
+                <div className="fade-in relative max-w-4xl mx-auto">
+                    <div className="bg-white p-4 rounded-full shadow-sm mb-8 flex justify-between items-center border border-slate-100 pl-8">
+                        <div className="flex items-center text-slate-700"><i className="fa-solid fa-star text-yellow-400 mr-2 text-xl drop-shadow-sm"></i><span className="font-bold text-xl mr-1">{correctCount}</span><span className="text-sm font-medium text-slate-400">正確</span></div>
+                        <div className="flex items-center">
+                            <button onClick={openBox} disabled={!boxAvailable} className={`relative px-6 py-2 rounded-full font-bold shadow-md transition-all flex items-center ${boxAvailable ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white animate-bounce cursor-pointer' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>
+                                <i className="fa-solid fa-gift mr-2"></i> 開啟寶箱 
+                                {boxAvailable && <span className="absolute -top-1 -right-1 flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></span>}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl text-center mb-8 border-b-8 border-rose-100 relative">
+                        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 bg-rose-100 text-rose-500 px-6 py-1 rounded-b-xl text-sm font-bold tracking-wide">SENTENCE BUILDER</div>
+                        <div className="mt-6 mb-8">
+                            <p className="text-slate-400 text-sm font-bold mb-2 uppercase tracking-wide">請選擇正確的文法</p>
+                            <h3 className="text-xl md:text-2xl font-black text-slate-700 jp-text">{problem.question}</h3>
+                        </div>
+                        
+                        <div className="min-h-[100px] bg-rose-50/50 rounded-2xl p-6 mb-10 flex flex-wrap gap-2 justify-center items-center border-2 border-dashed border-rose-200 cursor-pointer hover:bg-rose-100 transition" onClick={() => playAudio(problem.full_audio)}>
+                            <span className="text-2xl font-bold text-slate-700 jp-text">{problem.sentence_pre}</span>
+                            <span className={`inline-flex items-center justify-center min-w-[120px] h-14 px-4 rounded-xl border-b-4 font-bold text-xl transition-all jp-text ${userAnswer ? (feedback === 'correct' ? 'bg-green-100 border-green-400 text-green-700' : feedback === 'wrong' ? 'bg-red-100 border-red-400 text-red-700' : 'bg-rose-100 border-rose-400 text-rose-700') : 'bg-white border-slate-300 text-slate-400'}`}>{userAnswer || "____"}</span>
+                            <span className="text-2xl font-bold text-slate-700 jp-text">{problem.sentence_post}</span>
+                            <i className="fa-solid fa-volume-high ml-3 text-rose-300"></i>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 mb-10 max-w-lg mx-auto">
+                            {problem.options.map((opt, idx) => (
+                                <button key={idx} onClick={() => { if(!feedback) { setUserAnswer(userAnswer === opt ? null : opt); playAudio(opt); } }} disabled={!!feedback} className={`py-4 rounded-xl font-bold text-xl shadow-sm transition transform border-b-4 jp-text ${userAnswer === opt ? 'bg-rose-500 text-white border-rose-700 scale-95' : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300 hover:-translate-y-1'}`}>
+                                    {opt}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="flex justify-center gap-4">
+                            {feedback ? 
+                                <div className="text-center w-full animate-in fade-in zoom-in duration-300">
+                                    <p className={`text-2xl font-bold mb-6 flex justify-center items-center ${feedback === 'correct' ? 'text-green-500' : 'text-red-500'}`}>
+                                        {feedback === 'correct' ? <><i className="fa-solid fa-circle-check mr-3"></i> 正解！</> : <><i className="fa-solid fa-circle-xmark mr-3"></i> 答錯了...</>}
+                                    </p>
+                                    {feedback === 'correct' ? 
+                                        (!boxAvailable && <button onClick={handleNext} className="bg-green-500 text-white px-12 py-3 rounded-full font-bold hover:bg-green-600 shadow-lg transition border-b-4 border-green-700 flex items-center mx-auto">下一題 <i className="fa-solid fa-arrow-right ml-2"></i></button>) 
+                                        : 
+                                        <button onClick={() => { setFeedback(null); setUserAnswer(null); }} className="bg-slate-500 text-white px-12 py-3 rounded-full font-bold hover:bg-slate-600 shadow-lg transition border-b-4 border-slate-700 flex items-center mx-auto"><i className="fa-solid fa-rotate-left mr-2"></i> 再試一次</button>
+                                    }
+                                </div> 
+                                : 
+                                <button onClick={handleCheck} disabled={!userAnswer} className="bg-rose-500 text-white px-12 py-3 rounded-xl font-bold hover:bg-rose-600 disabled:opacity-50 disabled:hover:bg-rose-500 transition shadow-lg border-b-4 border-rose-700">檢查答案</button>
+                            }
+                        </div>
+                    </div>
+
+                    {showBlindBox && 
+                        <div className="fixed inset-0 bg-slate-900 bg-opacity-80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+                            <div className="bg-white rounded-[2rem] p-10 max-w-sm w-full text-center relative shadow-2xl pop-up border-8 border-yellow-200">
+                                {!openedPrize ? 
+                                    <div className="shake cursor-pointer">
+                                        <div className="text-9xl mb-6 relative inline-block"><i className="fa-solid fa-gift text-rose-500 drop-shadow-lg"></i></div>
+                                        <h3 className="text-3xl font-black text-slate-800 animate-pulse">開啟中...</h3>
+                                    </div> 
+                                    : 
+                                    <div className="pop-up">
+                                        <div className="text-9xl mb-8">{openedPrize.icon}</div>
+                                        <h3 className="text-3xl font-black text-slate-800 mb-2">{openedPrize.name}</h3>
+                                        <div className="text-sm font-bold text-yellow-500 mb-6">{openedPrize.rarity} 道具</div>
+                                        <button onClick={closeBoxModal} className="w-full bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white px-10 py-4 rounded-2xl font-bold shadow-xl hover:scale-105 transition border-b-4 border-pink-700">收下並繼續</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            );
+        };
+
+        const PrizeCollection = ({ prizes }) => (
+            <div className="fade-in max-w-5xl mx-auto">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl font-black text-rose-800 mb-2 flex items-center justify-center"><i className="fa-solid fa-suitcase mr-3 text-rose-500"></i>我的紀念品 ({prizes.length})</h2>
+                </div>
+                {prizes.length === 0 ? 
+                    <div className="text-center text-slate-400 py-24 bg-white rounded-[2rem] border-4 border-dashed border-slate-200">
+                        <i className="fa-regular fa-face-sad-tear text-6xl mb-4 text-slate-200"></i>
+                        <p className="text-xl font-medium">還沒有戰利品...</p>
+                        <p className="text-sm mt-2">完成「造句」練習來獲得寶箱吧！</p>
+                    </div> 
+                    : 
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+                        {prizes.map((prize, idx) => 
+                            <div key={idx} className="bg-white p-6 rounded-3xl shadow-sm border-2 border-rose-50 text-center relative overflow-hidden group hover:shadow-lg transition transform hover:-translate-y-2 duration-300">
+                                <span className="absolute top-2 right-2 text-xs font-bold bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded-full">{prize.rarity}</span>
+                                <div className="text-7xl mb-4 mt-4 drop-shadow-md">{prize.icon}</div>
+                                <div className="font-bold text-slate-700 text-lg">{prize.name}</div>
+                            </div>
+                        )}
+                    </div>
+                }
+            </div>
+        );
+
+        // --- WRITING PRACTICE COMPONENT ---
+        const WritingPractice = () => {
+            const [selectedTopic, setSelectedTopic] = useState(null);
+            const [userText, setUserText] = useState("");
+            const [isAnalyzing, setIsAnalyzing] = useState(false);
+            const [feedback, setFeedback] = useState(null);
+
+            const handleAnalyze = () => {
+                if (!userText.trim()) return;
+                setIsAnalyzing(true);
+                setFeedback(null);
+
+                // Mock AI Logic 
+                setTimeout(() => {
+                    const text = userText;
+                    const foundTargetForms = selectedTopic.keywords.filter(k => text.includes(k));
+                    
+                    let formCheck = false;
+                    let targetName = "";
+                    
+                    if (selectedTopic.targetForm === 'passive') {
+                        targetName = "被動形 (～れる/られる)";
+                        if (text.includes('れる') || text.includes('られる')) formCheck = true;
+                    } else if (selectedTopic.targetForm === 'causative') {
+                        targetName = "使役形 (～せる/させる)";
+                        if (text.includes('せる') || text.includes('させる')) formCheck = true;
+                    }
+                    
+                    const score = (foundTargetForms.length * 2) + (formCheck ? 2 : 0);
+                    
+                    setFeedback({
+                        foundForms: foundTargetForms,
+                        generalCheck: formCheck,
+                        targetName: targetName,
+                        score: Math.min(score, 5)
+                    });
+                    setIsAnalyzing(false);
+                }, 1500);
+            };
+
+            const resetWriting = () => {
+                setUserText("");
+                setFeedback(null);
+            };
+
+            if (!selectedTopic) {
+                return (
+                    <div className="fade-in max-w-4xl mx-auto">
+                        <h2 className="text-3xl font-black text-center mb-8 text-slate-800">選擇寫作任務</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {writingPrompts.map(topic => (
+                                <div key={topic.id} onClick={() => setSelectedTopic(topic)} className="bg-white p-8 rounded-3xl shadow-md border-b-8 border-rose-100 cursor-pointer hover:border-rose-300 hover:transform hover:-translate-y-2 transition duration-300 group">
+                                    <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center text-3xl mb-4 group-hover:bg-rose-500 group-hover:text-white transition">
+                                        <i className="fa-solid fa-pen-fancy"></i>
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-slate-800 mb-2">{topic.title}</h3>
+                                    <p className="text-slate-500">{topic.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="fade-in max-w-4xl mx-auto relative">
+                    <button onClick={() => setSelectedTopic(null)} className="absolute top-0 left-0 text-slate-400 hover:text-rose-500 font-bold flex items-center"><i className="fa-solid fa-arrow-left mr-2"></i> 返回</button>
+                    
+                    <div className="text-center mb-8 pt-8">
+                        <h2 className="text-3xl font-black text-slate-800 mb-2">{selectedTopic.title}</h2>
+                        <p className="text-slate-500">{selectedTopic.desc}</p>
+                    </div>
+
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 mb-8">
+                        <textarea 
+                            className="w-full h-40 p-4 border-2 border-slate-200 rounded-xl focus:border-rose-400 focus:outline-none text-lg resize-none jp-text"
+                            placeholder="請用日文寫作... (例如：鹿に噛まれた)"
+                            value={userText}
+                            onChange={(e) => setUserText(e.target.value)}
+                            disabled={!!feedback}
+                        ></textarea>
+                        
+                        {!feedback && (
+                            <div className="flex justify-end mt-4">
+                                <button 
+                                    onClick={handleAnalyze}
+                                    disabled={isAnalyzing || !userText}
+                                    className={`px-8 py-3 rounded-full font-bold text-white shadow-lg transition flex items-center ${isAnalyzing || !userText ? 'bg-slate-300' : 'bg-gradient-to-r from-rose-500 to-pink-600 hover:scale-105'}`}
+                                >
+                                    {isAnalyzing ? <><i className="fa-solid fa-circle-notch fa-spin mr-2"></i> 分析中...</> : <><i className="fa-solid fa-robot mr-2"></i> AI 文法檢查</>}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {feedback && (
+                        <div className="fade-in space-y-8 pb-10">
+                            {/* 1. AI Feedback */}
+                            <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-8 rounded-3xl border-2 border-yellow-200 relative overflow-hidden">
+                                <i className="fa-solid fa-wand-magic-sparkles absolute top-4 right-4 text-yellow-400 text-4xl animate-bounce"></i>
+                                <h3 className="text-2xl font-black text-orange-700 mb-4 flex items-center"><i className="fa-solid fa-thumbs-up mr-3"></i> AI 分析報告</h3>
+                                <div className="space-y-3">
+                                    <p className="text-lg text-slate-700">任務主題： <span className="font-bold text-rose-600">{selectedTopic.title}</span></p>
+                                    
+                                    {feedback.foundForms.length > 0 ? (
+                                        <p className="text-slate-700">
+                                            <i className="fa-solid fa-check-circle text-green-500 mr-2"></i>
+                                            有用到關鍵單字： 
+                                            {feedback.foundForms.map(k => <span key={k} className="inline-block bg-white px-2 py-1 rounded border border-orange-200 mx-1 text-sm font-bold text-orange-600 jp-text">{k}</span>)}
+                                        </p>
+                                    ) : (
+                                         <p className="text-slate-500 italic"><i className="fa-solid fa-circle-info text-blue-400 mr-2"></i> 試著使用更多建議詞彙，例如：{selectedTopic.keywords.slice(0,3).join(", ")}。</p>
+                                    )}
+
+                                    {feedback.generalCheck ? (
+                                        <p className="text-slate-700"><i className="fa-solid fa-check-circle text-green-500 mr-2"></i> 句型結構符合「{feedback.targetName}」的規則！</p>
+                                    ) : (
+                                        <p className="text-red-500 font-bold"><i className="fa-solid fa-triangle-exclamation mr-2"></i> 未檢測到「{feedback.targetName}」的語尾變化。</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* 2. Reference Answers */}
+                            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                                <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center"><i className="fa-solid fa-book-open mr-3 text-slate-400"></i> 參考範例</h3>
+                                <div className="space-y-6">
+                                    {selectedTopic.refAnswers.map((ref, idx) => (
+                                        <div key={idx} className="relative pl-4 border-l-4 border-slate-200 hover:border-rose-400 transition group">
+                                            <span className={`text-xs font-bold px-2 py-1 rounded text-white mb-2 inline-block ${ref.level === '初級' ? 'bg-green-400' : ref.level === '中級' ? 'bg-blue-400' : 'bg-purple-400'}`}>{ref.level}</span>
+                                            <p className="text-slate-700 text-lg leading-relaxed jp-text">{ref.text} 
+                                                <i className="fa-solid fa-volume-high ml-2 text-slate-300 cursor-pointer hover:text-rose-500 transition" onClick={() => playAudio(ref.text)}></i>
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="text-center">
+                                <button onClick={resetWriting} className="px-8 py-3 rounded-full border-2 border-rose-500 text-rose-500 font-bold hover:bg-rose-50 transition"><i className="fa-solid fa-pencil mr-2"></i> 再寫一次</button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
